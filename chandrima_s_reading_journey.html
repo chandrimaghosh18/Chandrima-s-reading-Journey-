@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#1E293B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chandrima's Reading" />
+  <title>Chandrima’s Reading Journey — 2027 Reading List</title>
+
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF7F2',
+            midnight: '#1E293B',
+            midnightLight: '#334155',
+            gold: '#C89B3C',
+            goldLight: '#F4E9D2',
+            goldDark: '#A67C26',
+            ink: '#1E293B',
+            muted: '#64748B',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(30, 41, 59, 0.06)',
+            card: '0 2px 12px -1px rgba(30, 41, 59, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- PDF.js CDN for mobile/iPad-friendly Canvas PDF rendering & page counting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Smooth modal transitions */
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-goldLight selection:text-midnight">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-md border-b border-amber-900/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-midnight text-gold flex items-center justify-center shadow-sm shrink-0">
+          <!-- Open Book SVG Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center flex-wrap gap-2">
+            <h1 class="font-serif-heading text-xl sm:text-2xl font-bold text-midnight tracking-tight leading-tight">
+              Chandrima’s Reading Journey
+            </h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-goldLight text-goldDark border border-gold/30">
+              2027 Reading List
+            </span>
+          </div>
+          <p class="text-xs text-muted hidden sm:block mt-0.5">Personal library, progress tracker &amp; offline PDF reader</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="openBackupBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-midnight bg-white border border-slate-200 hover:border-gold hover:bg-amber-50/40 transition shadow-xs">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-goldDark" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Backup</span>
+        </button>
+
+        <button id="openAddBookBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-midnight hover:bg-midnightLight active:scale-[0.98] transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Book</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 pb-24 sm:pb-12">
+
+    <!-- 1. DASHBOARD SUMMARY STATS -->
+    <section aria-label="2027 Reading Summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Total Books -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-card flex flex-col justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Total Books</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="statTotal" class="font-serif-heading text-3xl font-bold text-midnight">0</span>
+          <span class="text-xs text-muted">in 2027</span>
+        </div>
+      </div>
+
+      <!-- Currently Reading -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-card flex flex-col justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Reading Now</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="statReading" class="font-serif-heading text-3xl font-bold text-goldDark">0</span>
+          <span class="text-xs text-amber-700 bg-goldLight/70 px-2 py-0.5 rounded-full font-medium">Active</span>
+        </div>
+      </div>
+
+      <!-- Completed -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/70 shadow-card flex flex-col justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-muted">Completed</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="statCompleted" class="font-serif-heading text-3xl font-bold text-emerald-700">0</span>
+          <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-medium">Finished</span>
+        </div>
+      </div>
+
+      <!-- Overall 2027 Progress -->
+      <div class="col-span-2 lg:col-span-1 bg-midnight text-white rounded-2xl p-4 sm:p-5 shadow-soft flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-300">2027 Progress</span>
+          <span id="statOverallPercent" class="text-sm font-bold text-gold">0%</span>
+        </div>
+        <div class="mt-3">
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="statOverallBar" class="h-full bg-gradient-to-r from-gold to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="statPagesSummary" class="text-[11px] text-slate-300 mt-2">0 of 0 pages read</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FILTER TABS & SEARCH -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+      <!-- Filter Pills -->
+      <div id="filterTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+        <button data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-midnight text-white shadow-xs">
+          All Books
+        </button>
+        <button data-filter="want" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-muted border border-slate-200 hover:border-gold/50">
+          Want to Read
+        </button>
+        <button data-filter="reading" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-muted border border-slate-200 hover:border-gold/50">
+          Reading
+        </button>
+        <button data-filter="completed" class="filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-muted border border-slate-200 hover:border-gold/50">
+          Completed
+        </button>
+      </div>
+
+      <!-- Search Box -->
+      <div class="relative w-full md:w-72">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search title or author..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-midnight placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold transition" />
+      </div>
+    </section>
+
+    <!-- 3. BOOK LIST GRID -->
+    <section aria-label="Book List">
+      <div id="bookGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Book cards rendered dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-14 px-6 bg-white rounded-3xl border border-dashed border-slate-300">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-goldLight/60 text-goldDark flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <h3 class="font-serif-heading text-xl font-semibold text-midnight">No books found</h3>
+        <p class="text-sm text-muted mt-1 max-w-sm mx-auto">Add a book to your 2027 reading list or try clearing your search filter.</p>
+        <button id="emptyAddBtn" type="button" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-midnight text-white text-sm font-semibold hover:bg-midnightLight transition">
+          + Add Your First Book
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Floating Action Button for quick Add Book -->
+  <button id="mobileFabAdd" type="button" aria-label="Add Book" class="sm:hidden fixed bottom-5 right-5 z-20 w-14 h-14 rounded-2xl bg-midnight text-gold shadow-lg flex items-center justify-center active:scale-95 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+  </button>
+
+  <!-- Hidden quick-attach PDF file input -->
+  <input id="quickPdfInput" type="file" accept="application/pdf" class="hidden" />
+
+  <!-- ==================== ADD / EDIT BOOK MODAL ==================== -->
+  <div id="bookModal" class="hidden fixed inset-0 z-40 bg-midnight/50 modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-parchment border-b border-slate-200/80 flex items-center justify-between">
+        <h2 id="bookModalTitle" class="font-serif-heading text-xl font-bold text-midnight">Add a Book to 2027</h2>
+        <button id="closeBookModalBtn" type="button" class="p-2 rounded-xl text-muted hover:text-midnight hover:bg-slate-200/60 transition" aria-label="Close modal">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="bookForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="bookIdInput" />
+
+        <div>
+          <label for="titleInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Book Title *</label>
+          <input id="titleInput" type="text" required placeholder="e.g., The Midnight Library" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="authorInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Author</label>
+            <input id="authorInput" type="text" placeholder="e.g., Matt Haig" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+          </div>
+          <div>
+            <label for="statusInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Status</label>
+            <select id="statusInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold">
+              <option value="want">Want to Read</option>
+              <option value="reading">Reading</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="currentPageInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Current Page</label>
+            <input id="currentPageInput" type="number" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+          </div>
+          <div>
+            <label for="totalPagesInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Total Pages</label>
+            <input id="totalPagesInput" type="number" min="0" placeholder="Auto-filled from PDF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- PDF Upload Field -->
+        <div class="p-4 rounded-2xl bg-parchment border border-dashed border-gold/50">
+          <label for="pdfFileInput" class="block text-xs font-semibold uppercase tracking-wider text-midnight mb-1">Upload PDF Book (Optional)</label>
+          <p class="text-xs text-muted mb-2.5">Stored locally on your device. If Total Pages is blank, we’ll auto-detect it from the PDF.</p>
+          <input id="pdfFileInput" type="file" accept="application/pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-midnight file:text-white hover:file:bg-midnightLight cursor-pointer" />
+          <p id="pdfUploadStatus" class="text-xs text-goldDark font-medium mt-2 hidden"></p>
+        </div>
+
+        <div>
+          <label for="notesInput" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Personal Notes (Optional)</label>
+          <textarea id="notesInput" rows="2" placeholder="Favorite quotes, why you want to read it..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="cancelBookModalBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-muted hover:bg-slate-100 transition">Cancel</button>
+          <button id="saveBookBtn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-midnight hover:bg-midnightLight transition shadow-sm">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== UPDATE PROGRESS MODAL ==================== -->
+  <div id="progressModal" class="hidden fixed inset-0 z-40 bg-midnight/50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-parchment border-b border-slate-200/80 flex items-center justify-between">
+        <h3 class="font-serif-heading text-lg font-bold text-midnight">Update Reading Progress</h3>
+        <button id="closeProgressModalBtn" type="button" class="p-1.5 rounded-xl text-muted hover:bg-slate-200/60">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="progressForm" class="p-5 space-y-4">
+        <input type="hidden" id="progressBookId" />
+        <p id="progressBookTitle" class="text-sm font-semibold text-midnight truncate"></p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="progressCurrentInput" class="block text-xs font-semibold text-muted mb-1">Pages Read</label>
+            <input id="progressCurrentInput" type="number" min="0" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+          </div>
+          <div>
+            <label for="progressTotalInput" class="block text-xs font-semibold text-muted mb-1">Total Pages</label>
+            <input id="progressTotalInput" type="number" min="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold/40 focus:border-gold" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelProgressBtn" type="button" class="px-4 py-2 rounded-xl text-sm text-muted hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-midnight text-white hover:bg-midnightLight">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRMATION MODAL ==================== -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-midnight/50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="font-serif-heading text-lg font-bold text-midnight">Remove Book?</h3>
+      <p id="deleteModalText" class="text-sm text-muted mt-1.5">This will remove the book and any attached PDF from this device.</p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-slate-100 text-midnight hover:bg-slate-200 transition">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BACKUP & RESTORE MODAL ==================== -->
+  <div id="backupModal" class="hidden fixed inset-0 z-40 bg-midnight/50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-parchment border-b border-slate-200/80 flex items-center justify-between">
+        <h3 class="font-serif-heading text-xl font-bold text-midnight">Backup &amp; Restore</h3>
+        <button id="closeBackupModalBtn" type="button" class="p-1.5 rounded-xl text-muted hover:bg-slate-200/60">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-muted leading-relaxed">
+          Export your 2027 book list, notes, and reading progress as a JSON file to transfer between your Android phone and iPad.
+        </p>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-gold/30 text-xs text-amber-900">
+          <strong>Note:</strong> Uploaded PDF files are stored locally in this device’s browser storage (IndexedDB) and are not included in the JSON backup.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button id="exportJsonBtn" type="button" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-midnight text-white text-sm font-semibold hover:bg-midnightLight transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export JSON
+          </button>
+
+          <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white border border-slate-300 text-midnight text-sm font-semibold hover:border-gold hover:bg-parchment transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-goldDark" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Import JSON
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL-SCREEN PDF READER MODAL ==================== -->
+  <div id="pdfReaderModal" class="hidden fixed inset-0 z-50 bg-slate-900 flex flex-col">
+    <!-- Reader Top Bar -->
+    <div class="bg-midnight text-white px-3 sm:px-5 py-3 border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0 max-w-[60%] sm:max-w-md">
+        <button id="closePdfReaderBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition shrink-0" aria-label="Close Reader">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h3 id="readerBookTitle" class="font-serif-heading text-sm sm:text-base font-semibold truncate">Reading PDF</h3>
+          <p id="readerPageMeta" class="text-[11px] text-slate-400">Page 1 of 1</p>
+        </div>
+      </div>
+
+      <!-- Save Page to Progress CTA -->
+      <button id="savePdfProgressBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gold hover:bg-amber-500 text-midnight text-xs sm:text-sm font-bold transition shadow-sm shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Save Page to Progress</span>
+      </button>
+    </div>
+
+    <!-- Canvas Viewport -->
+    <div id="pdfCanvasContainer" class="flex-1 overflow-auto flex items-start justify-center p-3 sm:p-6 bg-slate-900">
+      <div id="pdfLoadingSpinner" class="hidden my-auto text-center text-slate-300">
+        <div class="w-10 h-10 border-4 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-sm">Loading page...</p>
+      </div>
+      <canvas id="pdfCanvas" class="shadow-2xl rounded-lg bg-white max-w-full"></canvas>
+    </div>
+
+    <!-- Reader Bottom Controls -->
+    <div class="bg-midnight text-white px-3 sm:px-6 py-3 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- Page Navigation -->
+      <div class="flex items-center gap-2">
+        <button id="pdfPrevBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs sm:text-sm font-medium transition">
+          ← Prev
+        </button>
+        <div class="flex items-center gap-1.5 text-xs sm:text-sm">
+          <input id="pdfJumpInput" type="number" min="1" class="w-14 px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-center text-white focus:outline-none focus:border-gold" />
+          <span class="text-slate-400">/ <span id="pdfTotalPagesLabel">1</span></span>
+        </div>
+        <button id="pdfNextBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs sm:text-sm font-medium transition">
+          Next →
+        </button>
+      </div>
+
+      <!-- Zoom Controls -->
+      <div class="flex items-center gap-1.5">
+        <button id="pdfZoomOutBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" aria-label="Zoom Out">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <span id="pdfZoomLabel" class="text-xs font-medium text-slate-300 w-12 text-center">100%</span>
+        <button id="pdfZoomInBtn" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" aria-label="Zoom In">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-midnight text-white text-sm font-medium shadow-xl border border-gold/30 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    Notification
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // 1. INDEXEDDB STORAGE LAYER (Books metadata + PDF Binary Blobs)
+    // =========================================================================
+    const DB_NAME = 'ChandrimaReadingJourneyDB';
+    const DB_VERSION = 1;
+    const BOOKS_STORE = 'books';
+    const PDFS_STORE = 'pdfs';
+
+    let dbInstance = null;
+
+    /**
+     * Opens (or creates) the IndexedDB database.
+     */
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(BOOKS_STORE)) {
+            db.createObjectStore(BOOKS_STORE, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(PDFS_STORE)) {
+            db.createObjectStore(PDFS_STORE, { keyPath: 'bookId' });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    async function getAllBooks() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BOOKS_STORE, 'readonly');
+        const req = tx.objectStore(BOOKS_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveBookRecord(book) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(BOOKS_STORE, 'readwrite');
+        tx.objectStore(BOOKS_STORE).put(book);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteBookRecord(bookId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([BOOKS_STORE, PDFS_STORE], 'readwrite');
+        tx.objectStore(BOOKS_STORE).delete(bookId);
+        tx.objectStore(PDFS_STORE).delete(bookId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function savePdfBlob(bookId, fileBlob, fileName) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDFS_STORE, 'readwrite');
+        tx.objectStore(PDFS_STORE).put({ bookId, blob: fileBlob, fileName, updatedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getPdfBlob(bookId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDFS_STORE, 'readonly');
+        const req = tx.objectStore(PDFS_STORE).get(bookId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & HELPERS
+    // =========================================================================
+    let books = [];
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let pendingDeleteId = null;
+    let quickAttachBookId = null;
+
+    // PDF Reader state
+    let currentPdfDoc = null;
+    let currentReaderBookId = null;
+    let currentPdfPage = 1;
+    let currentPdfScale = 1.25;
+    let isRenderingPage = false;
+
+    function generateId() {
+      return 'bk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /**
+     * Automatically detects the page count of a PDF File/Blob using PDF.js.
+     */
+    async function detectPdfPageCount(file) {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        return pdf.numPages;
+      } catch (err) {
+        console.warn('Could not auto-detect PDF pages:', err);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 3. SEED INITIAL EXAMPLE BOOKS (ONLY ON FIRST VISIT)
+    // =========================================================================
+    async function seedExampleBooksIfNeeded() {
+      const existing = await getAllBooks();
+      const seededFlag = localStorage.getItem('chandrima_2027_seeded');
+      if (existing.length === 0 && !seededFlag) {
+        const sampleBooks = [
+          {
+            id: generateId(),
+            title: 'The Midnight Library',
+            author: 'Matt Haig',
+            status: 'reading',
+            currentPage: 112,
+            totalPages: 304,
+            notes: 'Cozy winter read — love the concept of infinite parallel lives.',
+            hasPdf: false,
+            createdAt: Date.now() - 2000
+          },
+          {
+            id: generateId(),
+            title: 'Atomic Habits',
+            author: 'James Clear',
+            status: 'want',
+            currentPage: 0,
+            totalPages: 320,
+            notes: 'Top pick for building a consistent 2027 reading habit.',
+            hasPdf: false,
+            createdAt: Date.now() - 1000
+          }
+        ];
+        for (const b of sampleBooks) {
+          await saveBookRecord(b);
+        }
+        localStorage.setItem('chandrima_2027_seeded', 'true');
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERING DASHBOARD & BOOK CARDS
+    // =========================================================================
+    function updateDashboardStats() {
+      const total = books.length;
+      const reading = books.filter(b => b.status === 'reading').length;
+      const completed = books.filter(b => b.status === 'completed').length;
+
+      let totalPagesSum = 0;
+      let readPagesSum = 0;
+
+      books.forEach(b => {
+        const tp = Number(b.totalPages) || 0;
+        const cp = Math.min(Number(b.currentPage) || 0, tp > 0 ? tp : (Number(b.currentPage) || 0));
+        if (tp > 0) {
+          totalPagesSum += tp;
+          readPagesSum += (b.status === 'completed' ? tp : cp);
+        }
+      });
+
+      const overallPercent = totalPagesSum > 0
+        ? Math.round((readPagesSum / totalPagesSum) * 100)
+        : (total > 0 ? Math.round((completed / total) * 100) : 0);
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statReading').textContent = reading;
+      document.getElementById('statCompleted').textContent = completed;
+      document.getElementById('statOverallPercent').textContent = `${overallPercent}%`;
+      document.getElementById('statOverallBar').style.width = `${overallPercent}%`;
+      document.getElementById('statPagesSummary').textContent = `${readPagesSum.toLocaleString()} of ${totalPagesSum.toLocaleString()} pages read`;
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'completed') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">Completed</span>`;
+      }
+      if (status === 'reading') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-goldLight text-goldDark border border-gold/30">Reading</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">Want to Read</span>`;
+    }
+
+    function renderBooks() {
+      updateDashboardStats();
+
+      const grid = document.getElementById('bookGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const filtered = books
+        .filter(b => activeFilter === 'all' || b.status === activeFilter)
+        .filter(b => {
+          if (!searchQuery.trim()) return true;
+          const q = searchQuery.toLowerCase();
+          return (b.title || '').toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q);
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(book => {
+        const tp = Number(book.totalPages) || 0;
+        const cp = Number(book.currentPage) || 0;
+        const pct = tp > 0 ? Math.min(100, Math.round((cp / tp) * 100)) : (book.status === 'completed' ? 100 : 0);
+
+        return `
+          <article class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-card hover:shadow-soft transition flex flex-col justify-between gap-4">
+            <!-- Top Info -->
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${getStatusBadge(book.status)}
+                  ${book.hasPdf ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      PDF
+                    </span>` : ''}
+                </div>
+
+                <!-- Edit / Delete Icon Buttons -->
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openEditBookModal('${book.id}')" type="button" title="Edit Book" class="p-1.5 rounded-lg text-slate-400 hover:text-midnight hover:bg-slate-100 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button onclick="openDeleteModal('${book.id}')" type="button" title="Delete Book" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="font-serif-heading text-lg font-bold text-midnight leading-snug line-clamp-2">${escapeHtml(book.title)}</h3>
+              <p class="text-xs sm:text-sm text-muted mt-0.5">${escapeHtml(book.author || 'Unknown Author')}</p>
+              ${book.notes ? `<p class="text-xs text-slate-500 mt-2.5 line-clamp-2 italic bg-parchment/80 px-3 py-2 rounded-xl border border-amber-900/5">“${escapeHtml(book.notes)}”</p>` : ''}
+            </div>
+
+            <!-- Progress & Quick Controls -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-medium text-midnight">${cp} ${tp > 0 ? `/ ${tp} pages` : 'pages read'}</span>
+                  <span class="font-bold text-goldDark">${pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${book.status === 'completed' ? 'bg-emerald-500' : 'bg-gold'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <!-- Quick Page Step Controls -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="quickAdjustPages('${book.id}', -1)" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-midnight transition">-1</button>
+                  <button onclick="quickAdjustPages('${book.id}', 10)" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-goldLight/80 hover:bg-goldLight text-goldDark transition">+10 pgs</button>
+                  <button onclick="openProgressModal('${book.id}')" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-midnight hover:bg-slate-100 transition">Update</button>
+                </div>
+
+                ${book.hasPdf ? `
+                  <button onclick="openPdfReader('${book.id}')" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-midnight text-white hover:bg-midnightLight transition shadow-xs">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    Read PDF
+                  </button>
+                ` : `
+                  <button onclick="triggerQuickAttachPdf('${book.id}')" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment border border-gold/40 text-goldDark hover:bg-goldLight/60 transition">
+                    + Attach PDF
+                  </button>
+                `}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. BOOK CRUD & PROGRESS ACTIONS
+    // =========================================================================
+    async function quickAdjustPages(bookId, delta) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      let newPage = Math.max(0, (Number(book.currentPage) || 0) + delta);
+      const total = Number(book.totalPages) || 0;
+      if (total > 0 && newPage > total) newPage = total;
+
+      book.currentPage = newPage;
+      if (total > 0 && newPage >= total) {
+        book.status = 'completed';
+      } else if (newPage > 0 && book.status === 'want') {
+        book.status = 'reading';
+      }
+
+      await saveBookRecord(book);
+      renderBooks();
+    }
+
+    // Add / Edit Modal Controls
+    const bookModal = document.getElementById('bookModal');
+    const bookForm = document.getElementById('bookForm');
+    const pdfFileInput = document.getElementById('pdfFileInput');
+    const pdfUploadStatus = document.getElementById('pdfUploadStatus');
+
+    function openAddBookModal() {
+      document.getElementById('bookModalTitle').textContent = 'Add a Book to 2027';
+      bookForm.reset();
+      document.getElementById('bookIdInput').value = '';
+      document.getElementById('currentPageInput').value = '0';
+      pdfUploadStatus.classList.add('hidden');
+      bookModal.classList.remove('hidden');
+      document.getElementById('titleInput').focus();
+    }
+
+    function openEditBookModal(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+      document.getElementById('bookModalTitle').textContent = 'Edit Book';
+      document.getElementById('bookIdInput').value = book.id;
+      document.getElementById('titleInput').value = book.title || '';
+      document.getElementById('authorInput').value = book.author || '';
+      document.getElementById('statusInput').value = book.status || 'want';
+      document.getElementById('currentPageInput').value = book.currentPage || 0;
+      document.getElementById('totalPagesInput').value = book.totalPages || '';
+      document.getElementById('notesInput').value = book.notes || '';
+      pdfFileInput.value = '';
+      if (book.hasPdf) {
+        pdfUploadStatus.textContent = 'A PDF is already attached. Upload a new file to replace it.';
+        pdfUploadStatus.classList.remove('hidden');
+      } else {
+        pdfUploadStatus.classList.add('hidden');
+      }
+      bookModal.classList.remove('hidden');
+    }
+
+    function closeBookModal() {
+      bookModal.classList.add('hidden');
+    }
+
+    // Auto-detect page count when user picks a PDF in the modal
+    pdfFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      pdfUploadStatus.textContent = 'Reading PDF page count...';
+      pdfUploadStatus.classList.remove('hidden');
+
+      const totalInput = document.getElementById('totalPagesInput');
+      const pages = await detectPdfPageCount(file);
+      if (pages) {
+        if (!totalInput.value || Number(totalInput.value) === 0) {
+          totalInput.value = pages;
+        }
+        pdfUploadStatus.textContent = `Ready: ${file.name} (${pages} pages detected)`;
+      } else {
+        pdfUploadStatus.textContent = `Ready: ${file.name}`;
+      }
+    });
+
+    bookForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('bookIdInput').value || generateId();
+      const existing = books.find(b => b.id === id);
+
+      const title = document.getElementById('titleInput').value.trim();
+      if (!title) return;
+
+      const author = document.getElementById('authorInput').value.trim();
+      let status = document.getElementById('statusInput').value;
+      let currentPage = Math.max(0, parseInt(document.getElementById('currentPageInput').value, 10) || 0);
+      let totalPages = Math.max(0, parseInt(document.getElementById('totalPagesInput').value, 10) || 0);
+      const notes = document.getElementById('notesInput').value.trim();
+      const pdfFile = pdfFileInput.files[0];
+
+      try {
+        let hasPdf = existing ? Boolean(existing.hasPdf) : false;
+
+        if (pdfFile) {
+          if (totalPages === 0) {
+            const detected = await detectPdfPageCount(pdfFile);
+            if (detected) totalPages = detected;
+          }
+          await savePdfBlob(id, pdfFile, pdfFile.name);
+          hasPdf = true;
+        }
+
+        if (totalPages > 0 && currentPage >= totalPages) {
+          currentPage = totalPages;
+          status = 'completed';
+        }
+
+        const record = {
+          id,
+          title,
+          author,
+          status,
+          currentPage,
+          totalPages,
+          notes,
+          hasPdf,
+          createdAt: existing ? existing.createdAt : Date.now()
+        };
+
+        await saveBookRecord(record);
+        books = await getAllBooks();
+        renderBooks();
+        closeBookModal();
+        showToast(existing ? 'Book updated!' : 'Added to your 2027 list!');
+      } catch (err) {
+        console.error(err);
+        showToast('Error saving book. Please try again.');
+      }
+    });
+
+    // Quick Attach PDF from Card
+    function triggerQuickAttachPdf(bookId) {
+      quickAttachBookId = bookId;
+      const input = document.getElementById('quickPdfInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('quickPdfInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !quickAttachBookId) return;
+      const book = books.find(b => b.id === quickAttachBookId);
+      if (!book) return;
+
+      try {
+        showToast('Saving PDF locally...');
+        const pages = await detectPdfPageCount(file);
+        await savePdfBlob(book.id, file, file.name);
+        book.hasPdf = true;
+        if ((!book.totalPages || book.totalPages === 0) && pages) {
+          book.totalPages = pages;
+        }
+        await saveBookRecord(book);
+        renderBooks();
+        showToast('PDF attached! Tap "Read PDF" anytime.');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to attach PDF.');
+      } finally {
+        quickAttachBookId = null;
+      }
+    });
+
+    // Progress Modal
+    const progressModal = document.getElementById('progressModal');
+    function openProgressModal(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+      document.getElementById('progressBookId').value = book.id;
+      document.getElementById('progressBookTitle').textContent = book.title;
+      document.getElementById('progressCurrentInput').value = book.currentPage || 0;
+      document.getElementById('progressTotalInput').value = book.totalPages || '';
+      progressModal.classList.remove('hidden');
+      document.getElementById('progressCurrentInput').focus();
+    }
+
+    document.getElementById('progressForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('progressBookId').value;
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+
+      const cp = Math.max(0, parseInt(document.getElementById('progressCurrentInput').value, 10) || 0);
+      const tp = Math.max(0, parseInt(document.getElementById('progressTotalInput').value, 10) || 0);
+
+      book.totalPages = tp;
+      book.currentPage = tp > 0 ? Math.min(cp, tp) : cp;
+      if (tp > 0 && book.currentPage >= tp) {
+        book.status = 'completed';
+      } else if (book.currentPage > 0 && book.status === 'want') {
+        book.status = 'reading';
+      }
+
+      await saveBookRecord(book);
+      renderBooks();
+      progressModal.classList.add('hidden');
+      showToast('Reading progress updated!');
+    });
+
+    // Delete Modal
+    const deleteModal = document.getElementById('deleteModal');
+    function openDeleteModal(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+      pendingDeleteId = bookId;
+      document.getElementById('deleteModalText').textContent = `Remove "${book.title}" and any attached PDF from this device?`;
+      deleteModal.classList.remove('hidden');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      await deleteBookRecord(pendingDeleteId);
+      books = await getAllBooks();
+      renderBooks();
+      deleteModal.classList.add('hidden');
+      pendingDeleteId = null;
+      showToast('Book removed.');
+    });
+
+    // =========================================================================
+    // 6. BUILT-IN MOBILE & IPAD-FRIENDLY PDF.JS CANVAS READER
+    // =========================================================================
+    const pdfReaderModal = document.getElementById('pdfReaderModal');
+    const pdfCanvas = document.getElementById('pdfCanvas');
+    const pdfCtx = pdfCanvas.getContext('2d');
+
+    async function openPdfReader(bookId) {
+      const book = books.find(b => b.id === bookId);
+      if (!book) return;
+
+      try {
+        const pdfRecord = await getPdfBlob(bookId);
+        if (!pdfRecord || !pdfRecord.blob) {
+          showToast('PDF file not found on this device. Please re-attach it.');
+          return;
+        }
+
+        currentReaderBookId = bookId;
+        document.getElementById('readerBookTitle').textContent = book.title;
+        pdfReaderModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('pdfLoadingSpinner').classList.remove('hidden');
+        pdfCanvas.classList.add('hidden');
+
+        const arrayBuffer = await pdfRecord.blob.arrayBuffer();
+        currentPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+        // Open to user's saved Current Page (clamped between 1 and total pages)
+        const savedPage = Math.max(1, Number(book.currentPage) || 1);
+        currentPdfPage = Math.min(savedPage, currentPdfDoc.numPages);
+
+        // Fit-to-width initial scale for mobile/iPad comfort
+        const containerWidth = document.getElementById('pdfCanvasContainer').clientWidth - 24;
+        const firstPage = await currentPdfDoc.getPage(currentPdfPage);
+        const baseViewport = firstPage.getViewport({ scale: 1 });
+        currentPdfScale = Math.min(1.6, Math.max(0.75, containerWidth / baseViewport.width));
+
+        document.getElementById('pdfTotalPagesLabel').textContent = currentPdfDoc.numPages;
+        document.getElementById('pdfJumpInput').max = currentPdfDoc.numPages;
+
+        await renderPdfPage(currentPdfPage);
+      } catch (err) {
+        console.error('PDF Reader Error:', err);
+        closePdfReader();
+        showToast('Unable to open this PDF file.');
+      }
+    }
+
+    async function renderPdfPage(pageNum) {
+      if (!currentPdfDoc || isRenderingPage) return;
+      isRenderingPage = true;
+      try {
+        document.getElementById('pdfLoadingSpinner').classList.remove('hidden');
+        const page = await currentPdfDoc.getPage(pageNum);
+        const dpr = window.devicePixelRatio || 1;
+        const viewport = page.getViewport({ scale: currentPdfScale });
+
+        pdfCanvas.width = Math.floor(viewport.width * dpr);
+        pdfCanvas.height = Math.floor(viewport.height * dpr);
+        pdfCanvas.style.width = `${Math.floor(viewport.width)}px`;
+        pdfCanvas.style.height = `${Math.floor(viewport.height)}px`;
+
+        const renderContext = {
+          canvasContext: pdfCtx,
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null
+        };
+
+        await page.render(renderContext).promise;
+        pdfCanvas.classList.remove('hidden');
+        document.getElementById('pdfLoadingSpinner').classList.add('hidden');
+
+        // Update UI controls
+        document.getElementById('readerPageMeta').textContent = `Page ${pageNum} of ${currentPdfDoc.numPages}`;
+        document.getElementById('pdfJumpInput').value = pageNum;
+        document.getElementById('pdfPrevBtn').disabled = pageNum <= 1;
+        document.getElementById('pdfNextBtn').disabled = pageNum >= currentPdfDoc.numPages;
+        document.getElementById('pdfZoomLabel').textContent = `${Math.round(currentPdfScale * 100)}%`;
+
+        // Scroll canvas container back to top of new page
+        document.getElementById('pdfCanvasContainer').scrollTop = 0;
+      } catch (err) {
+        console.error(err);
+      } finally {
+        isRenderingPage = false;
+      }
+    }
+
+    function closePdfReader() {
+      pdfReaderModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      currentPdfDoc = null;
+      currentReaderBookId = null;
+    }
+
+    document.getElementById('closePdfReaderBtn').addEventListener('click', closePdfReader);
+    document.getElementById('pdfPrevBtn').addEventListener('click', () => {
+      if (currentPdfPage > 1) {
+        currentPdfPage--;
+        renderPdfPage(currentPdfPage);
+      }
+    });
+    document.getElementById('pdfNextBtn').addEventListener('click', () => {
+      if (currentPdfDoc && currentPdfPage < currentPdfDoc.numPages) {
+        currentPdfPage++;
+        renderPdfPage(currentPdfPage);
+      }
+    });
+    document.getElementById('pdfJumpInput').addEventListener('change', (e) => {
+      if (!currentPdfDoc) return;
+      let target = parseInt(e.target.value, 10);
+      if (isNaN(target)) target = currentPdfPage;
+      target = Math.max(1, Math.min(target, currentPdfDoc.numPages));
+      currentPdfPage = target;
+      renderPdfPage(currentPdfPage);
+    });
+    document.getElementById('pdfZoomInBtn').addEventListener('click', () => {
+      currentPdfScale = Math.min(3.0, +(currentPdfScale + 0.2).toFixed(2));
+      renderPdfPage(currentPdfPage);
+    });
+    document.getElementById('pdfZoomOutBtn').addEventListener('click', () => {
+      currentPdfScale = Math.max(0.5, +(currentPdfScale - 0.2).toFixed(2));
+      renderPdfPage(currentPdfPage);
+    });
+
+    // Save current PDF page directly to the book's reading progress
+    document.getElementById('savePdfProgressBtn').addEventListener('click', async () => {
+      if (!currentReaderBookId || !currentPdfDoc) return;
+      const book = books.find(b => b.id === currentReaderBookId);
+      if (!book) return;
+
+      book.currentPage = currentPdfPage;
+      book.totalPages = currentPdfDoc.numPages;
+      if (currentPdfPage >= currentPdfDoc.numPages) {
+        book.status = 'completed';
+      } else {
+        book.status = 'reading';
+      }
+
+      await saveBookRecord(book);
+      renderBooks();
+      showToast(`Saved progress: Page ${currentPdfPage} of ${currentPdfDoc.numPages}`);
+    });
+
+    // =========================================================================
+    // 7. BACKUP & RESTORE (JSON Export / Import)
+    // =========================================================================
+    const backupModal = document.getElementById('backupModal');
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        app: "Chandrima's Reading Journey",
+        year: 2027,
+        exportedAt: new Date().toISOString(),
+        books: books.map(({ hasPdf, ...meta }) => ({ ...meta, hasPdf: false }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chandrima-reading-journey-2027-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.books)) throw new Error('Invalid backup format');
+
+        for (const item of data.books) {
+          if (!item.id || !item.title) continue;
+          const existingPdf = await getPdfBlob(item.id);
+          await saveBookRecord({
+            ...item,
+            hasPdf: Boolean(existingPdf)
+          });
+        }
+        books = await getAllBooks();
+        renderBooks();
+        backupModal.classList.add('hidden');
+        showToast(`Imported ${data.books.length} books!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Invalid JSON backup file.');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    // =========================================================================
+    // 8. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    document.getElementById('openAddBookBtn').addEventListener('click', openAddBookModal);
+    document.getElementById('mobileFabAdd').addEventListener('click', openAddBookModal);
+    document.getElementById('emptyAddBtn').addEventListener('click', openAddBookModal);
+    document.getElementById('closeBookModalBtn').addEventListener('click', closeBookModal);
+    document.getElementById('cancelBookModalBtn').addEventListener('click', closeBookModal);
+
+    document.getElementById('closeProgressModalBtn').addEventListener('click', () => progressModal.classList.add('hidden'));
+    document.getElementById('cancelProgressBtn').addEventListener('click', () => progressModal.classList.add('hidden'));
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => deleteModal.classList.add('hidden'));
+
+    document.getElementById('openBackupBtn').addEventListener('click', () => backupModal.classList.remove('hidden'));
+    document.getElementById('closeBackupModalBtn').addEventListener('click', () => backupModal.classList.add('hidden'));
+
+    // Filter tabs
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach(b => {
+          b.className = 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition whitespace-nowrap bg-white text-muted border border-slate-200 hover:border-gold/50';
+        });
+        btn.className = 'filter-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-midnight text-white shadow-xs';
+        renderBooks();
+      });
+    });
+
+    // Search input
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderBooks();
+    });
+
+    // Bootstrap app on load
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await openDB();
+        await seedExampleBooksIfNeeded();
+        books = await getAllBooks();
+        renderBooks();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Storage unavailable in this browser mode.');
+      }
+    });
+  </script>
+</body>
+</html>
